@@ -72,7 +72,7 @@ jobs:
           cache: maven
 
       - name: Build and generate coverage
-        run: mvn --batch-mode clean verify -Dmaven.test.failure.ignore=true
+        run: mvn --batch-mode clean verify
 
       - name: SonarCloud analysis
         env:
