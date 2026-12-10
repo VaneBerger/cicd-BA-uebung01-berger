@@ -122,3 +122,33 @@ jobs:
           name: docker-image-${{ steps.vars.outputs.short_sha }}
           path: image-${{ steps.vars.outputs.short_sha }}.tar
           retention-days: 7
+      - name: Grype image scan (JSON report)
+        uses: anchore/scan-action@v7.4.3
+        with:
+          image: vaneberger/ci-cd-uebung:${{ steps.vars.outputs.short_sha }}
+          output-format: json
+          output-file: grype-image-report.json
+          severity-cutoff: high
+          fail-build: false
+
+      - name: Upload Grype report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: grype-image-report
+          path: grype-image-report.json
+
+      - name: Trivy image scan (JSON report)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: vaneberger/ci-cd-uebung:${{ steps.vars.outputs.short_sha }}
+          format: json
+          output: trivy-image-report.json
+          exit-code: '0'
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-image-report
+          path: trivy-image-report.json
